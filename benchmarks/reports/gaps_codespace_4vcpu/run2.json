@@ -1,0 +1,416 @@
+{
+  "env": {
+    "date_utc": "2026-11-30T03:58:49Z",
+    "host": "codespaces-2ce2ab",
+    "kernel": "6.8.0-1070-azure",
+    "cpus": 4,
+    "python": "3.12.3",
+    "nofile": [
+      524288,
+      524288
+    ],
+    "cpu_model": "AMD EPYC 7763 64-Core Processor"
+  },
+  "params": {
+    "binary": "proxy-cpp/build-release/vanguard-proxy",
+    "sections": [
+      "load",
+      "failover",
+      "restore"
+    ],
+    "base_port": 21000,
+    "workers": 2,
+    "concurrency": [
+      32,
+      500,
+      1000
+    ],
+    "hey_seconds": 10,
+    "kinds": [
+      "crash",
+      "error",
+      "hang"
+    ],
+    "fo_concurrency": 32,
+    "duration": 30.0,
+    "fault_at": 5.0,
+    "recover_at": 15.0,
+    "entries": [
+      10000,
+      100000
+    ],
+    "tokens": 200,
+    "volume_mb": 2048,
+    "out": "out/run2.json"
+  },
+  "load": {
+    "workers": 2,
+    "upstream_calls": 1,
+    "runs": [
+      {
+        "concurrency": 32,
+        "seconds": 10,
+        "status_codes": {
+          "200": 435630
+        },
+        "errors": [],
+        "max_ms": 7.8,
+        "rps": 43560.0521,
+        "p10_ms": 0.2,
+        "p25_ms": 0.3,
+        "p50_ms": 0.6,
+        "p75_ms": 1.0,
+        "p90_ms": 1.4,
+        "p95_ms": 1.7,
+        "p99_ms": 2.5,
+        "ok": 435630,
+        "non_200": 0
+      },
+      {
+        "concurrency": 500,
+        "seconds": 10,
+        "status_codes": {
+          "200": 435751
+        },
+        "errors": [],
+        "max_ms": 78.0,
+        "rps": 43553.0739,
+        "p10_ms": 5.2,
+        "p25_ms": 7.4,
+        "p50_ms": 10.1,
+        "p75_ms": 14.200000000000001,
+        "p90_ms": 19.2,
+        "p95_ms": 22.8,
+        "p99_ms": 32.2,
+        "ok": 435751,
+        "non_200": 0
+      },
+      {
+        "concurrency": 1000,
+        "seconds": 10,
+        "status_codes": {
+          "200": 409733
+        },
+        "errors": [],
+        "max_ms": 124.89999999999999,
+        "rps": 40903.2433,
+        "p10_ms": 14.3,
+        "p25_ms": 17.7,
+        "p50_ms": 22.1,
+        "p75_ms": 28.9,
+        "p90_ms": 37.1,
+        "p95_ms": 43.3,
+        "p99_ms": 61.0,
+        "ok": 409733,
+        "non_200": 0
+      }
+    ]
+  },
+  "failover": {
+    "workers": 2,
+    "concurrency": 32,
+    "duration_s": 30.0,
+    "breaker": {
+      "failure_threshold": 5,
+      "open_ms": 1000,
+      "max_open_ms": 30000,
+      "primary_ttfb_timeout_ms": 300
+    },
+    "kinds": {
+      "crash": {
+        "requests": 31057,
+        "client_errors": 0,
+        "error_statuses": [],
+        "fault_at_s": 5.004,
+        "recover_at_s": 15.104,
+        "baseline": {
+          "n": 5186,
+          "p50": 31.02786199997354,
+          "p95": 40.00122299976283,
+          "p99": 41.09869900003105,
+          "max": 73.90282000005755
+        },
+        "outage_all": {
+          "n": 10445,
+          "p50": 30.892328999925667,
+          "p95": 39.88213299999188,
+          "p99": 40.8060640002077,
+          "max": 41.45467299986194
+        },
+        "outage_per_request_failover": {
+          "n": 3,
+          "p50": 32.02537100014524,
+          "p95": 32.84817599978851,
+          "p99": 32.84817599978851,
+          "max": 32.84817599978851
+        },
+        "outage_breaker_open": {
+          "n": 10442,
+          "p50": 30.88901299997815,
+          "p95": 39.88213299999188,
+          "p99": 40.8060640002077,
+          "max": 41.45467299986194
+        },
+        "per_request_failovers": 3,
+        "breaker_open_requests": 10442,
+        "reasons_during_outage": {
+          "primary-circuit-open": 10442,
+          "connect-error": 3
+        },
+        "ms_fault_to_first_breaker_open_route": 23.1,
+        "ms_fault_to_last_per_request_failover": 7000.2,
+        "ms_recover_to_first_primary": 4901.5,
+        "ms_recover_to_all_primary": 4935.1,
+        "after_recovery": {
+          "n": 15426,
+          "p50": 30.91263699980118,
+          "p95": 39.89894300002561,
+          "p99": 40.749507999862544,
+          "max": 45.54748400005337
+        }
+      },
+      "error": {
+        "requests": 31087,
+        "client_errors": 0,
+        "error_statuses": [],
+        "fault_at_s": 5.001,
+        "recover_at_s": 15.001,
+        "baseline": {
+          "n": 5190,
+          "p50": 30.966486999659537,
+          "p95": 39.889955000035116,
+          "p99": 40.86093899968546,
+          "max": 48.29080799981966
+        },
+        "outage_all": {
+          "n": 10368,
+          "p50": 30.881507999765745,
+          "p95": 39.87098000015976,
+          "p99": 40.748195000105625,
+          "max": 41.940515999613126
+        },
+        "outage_per_request_failover": {
+          "n": 36,
+          "p50": 32.01189699984752,
+          "p95": 39.130870000008144,
+          "p99": 40.39030800004184,
+          "max": 40.39030800004184
+        },
+        "outage_breaker_open": {
+          "n": 10332,
+          "p50": 30.878192999807652,
+          "p95": 39.873754999916855,
+          "p99": 40.748195000105625,
+          "max": 41.940515999613126
+        },
+        "per_request_failovers": 36,
+        "breaker_open_requests": 10332,
+        "reasons_during_outage": {
+          "upstream-503": 36,
+          "primary-circuit-open": 10332
+        },
+        "ms_fault_to_first_breaker_open_route": 31.5,
+        "ms_fault_to_last_per_request_failover": 7031.7,
+        "ms_recover_to_first_primary": 5033.8,
+        "ms_recover_to_all_primary": 5065.0,
+        "after_recovery": {
+          "n": 15529,
+          "p50": 30.831697000394342,
+          "p95": 39.85769500013703,
+          "p99": 40.73973999993541,
+          "max": 41.6291110000202
+        }
+      },
+      "hang": {
+        "requests": 30757,
+        "client_errors": 0,
+        "error_statuses": [],
+        "fault_at_s": 5.001,
+        "recover_at_s": 15.001,
+        "baseline": {
+          "n": 5193,
+          "p50": 30.93906699996296,
+          "p95": 39.89041599970733,
+          "p99": 40.81511000003957,
+          "max": 48.660408000159805
+        },
+        "outage_all": {
+          "n": 10028,
+          "p50": 30.9375730003012,
+          "p95": 39.95787100029702,
+          "p99": 40.86203800034127,
+          "max": 341.8019560003813
+        },
+        "outage_per_request_failover": {
+          "n": 35,
+          "p50": 331.11212999983763,
+          "p95": 341.28285699989647,
+          "p99": 341.8019560003813,
+          "max": 341.8019560003813
+        },
+        "outage_breaker_open": {
+          "n": 9993,
+          "p50": 30.90306999956738,
+          "p95": 39.86435300021185,
+          "p99": 40.71660699992208,
+          "max": 41.5197160000389
+        },
+        "per_request_failovers": 35,
+        "breaker_open_requests": 9993,
+        "reasons_during_outage": {
+          "upstream-timeout": 35,
+          "primary-circuit-open": 9993
+        },
+        "ms_fault_to_first_breaker_open_route": 323.9,
+        "ms_fault_to_last_per_request_failover": 7910.6,
+        "ms_recover_to_first_primary": 6210.8,
+        "ms_recover_to_all_primary": 6244.4,
+        "after_recovery": {
+          "n": 15536,
+          "p50": 30.820886000128667,
+          "p95": 39.85638300036953,
+          "p99": 40.74159299989333,
+          "max": 42.10432900026717
+        }
+      }
+    }
+  },
+  "restore": {
+    "workers": 2,
+    "response_tokens": 200,
+    "runs": {
+      "10000": {
+        "entries": 10000,
+        "save": {
+          "bytes": 17018340,
+          "durationMs": 140.734572,
+          "entries": 10000,
+          "error": "",
+          "generation": 1,
+          "mode": "block",
+          "ok": true,
+          "slot": 0,
+          "unix": 1796011252
+        },
+        "warm": {
+          "ready_ms": 122.2,
+          "restore": {
+            "durationMs": 119.342706,
+            "error": "",
+            "expired": 0,
+            "generation": 1,
+            "loaded": 10000,
+            "mode": "block",
+            "ok": true,
+            "slot": 0,
+            "truncated": false,
+            "unix": 1796011252
+          },
+          "replay_hits": 10000,
+          "replay_errors": 0,
+          "upstream_calls_during_replay": 0,
+          "replay_seconds": 0.55,
+          "replay": {
+            "n": 10000,
+            "p50": 3.5566310002650425,
+            "p95": 5.070030000297265,
+            "p99": 5.792148999717028,
+            "max": 7.337670999731927
+          }
+        },
+        "cold": {
+          "ready_ms": 2.5,
+          "restore": {
+            "durationMs": 0.016812,
+            "error": "no committed snapshot on volume",
+            "expired": 0,
+            "generation": 0,
+            "loaded": 0,
+            "mode": "block",
+            "ok": false,
+            "slot": -1,
+            "truncated": false,
+            "unix": 1796011253
+          },
+          "replay_hits": 0,
+          "replay_errors": 0,
+          "upstream_calls_during_replay": 10000,
+          "replay_seconds": 1.29,
+          "replay": {
+            "n": 10000,
+            "p50": 8.049958999890805,
+            "p95": 10.222350000276492,
+            "p99": 11.170817999754945,
+            "max": 22.087310000188154
+          }
+        }
+      },
+      "100000": {
+        "entries": 100000,
+        "save": {
+          "bytes": 170183626,
+          "durationMs": 1513.528163,
+          "entries": 100000,
+          "error": "",
+          "generation": 1,
+          "mode": "block",
+          "ok": true,
+          "slot": 0,
+          "unix": 1796011268
+        },
+        "warm": {
+          "ready_ms": 1194.8,
+          "restore": {
+            "durationMs": 1190.635714,
+            "error": "",
+            "expired": 0,
+            "generation": 1,
+            "loaded": 100000,
+            "mode": "block",
+            "ok": true,
+            "slot": 0,
+            "truncated": false,
+            "unix": 1796011270
+          },
+          "replay_hits": 100000,
+          "replay_errors": 0,
+          "upstream_calls_during_replay": 0,
+          "replay_seconds": 4.99,
+          "replay": {
+            "n": 100000,
+            "p50": 3.4449629997652664,
+            "p95": 3.7881329999436275,
+            "p99": 4.353096000158985,
+            "max": 14.2364240000461
+          }
+        },
+        "cold": {
+          "ready_ms": 2.6,
+          "restore": {
+            "durationMs": 0.019697,
+            "error": "no committed snapshot on volume",
+            "expired": 0,
+            "generation": 0,
+            "loaded": 0,
+            "mode": "block",
+            "ok": false,
+            "slot": -1,
+            "truncated": false,
+            "unix": 1796011275
+          },
+          "replay_hits": 0,
+          "replay_errors": 0,
+          "upstream_calls_during_replay": 100000,
+          "replay_seconds": 12.5,
+          "replay": {
+            "n": 100000,
+            "p50": 7.925066000098013,
+            "p95": 9.98538700014251,
+            "p99": 10.99652299990339,
+            "max": 22.13554199988721
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+logs in /tmp/vg-gaps-w_re2n39
+
+==> load
+  c=32        43504 req/s  p50 0.6  p95 1.7  p99 2.4  max 10.1 ms  200=435076 non200=0 errors=0
+  c=500       42294 req/s  p50 10.3  p95 24.3  p99 34.8  max 91.2 ms  200=423281 non200=0 errors=0
+  c=1000      40998 req/s  p50 21.9  p95 44.1  p99 63.7  max 143.5 ms  200=410811 non200=0 errors=0
+
+==> failover
+  [crash] 30985 requests, 0 client errors; baseline p50/p99 31.1/49.7 ms
+     3 per-request failovers p50/p99/max 35.7/39.7/39.7 ms; 10449 breaker-open routes p50/p99 30.9/40.7 ms
+     fault -> last per-request failover 7003.0 ms; recover -> first primary 4904.3 ms, all primary 4937.3 ms; reasons {'primary-circuit-open': 10449, 'connect-error': 3}
+  [error] 31076 requests, 0 client errors; baseline p50/p99 31.0/40.8 ms
+     46 per-request failovers p50/p99/max 32.1/41.1/41.1 ms; 10322 breaker-open routes p50/p99 30.9/40.8 ms
+     fault -> last per-request failover 7040.7 ms; recover -> first primary 5041.9 ms, all primary 5068.2 ms; reasons {'upstream-503': 46, 'primary-circuit-open': 10322}
+  [hang] 30764 requests, 0 client errors; baseline p50/p99 31.0/40.7 ms
+     35 per-request failovers p50/p99/max 330.7/341.0/341.0 ms; 9997 breaker-open routes p50/p99 30.8/40.7 ms
+     fault -> last per-request failover 7905.5 ms; recover -> first primary 6207.2 ms, all primary 6234.6 ms; reasons {'upstream-timeout': 35, 'primary-circuit-open': 9997}
+
+==> restore
+  [10000 entries, warm] ready 122 ms (restore 118.1 ms, loaded 10000); replay 10000/10000 hits, 0 upstream calls, p50/p99 3.43/3.91 ms
+  [10000 entries, cold] ready 3 ms (restore 0.0 ms, loaded 0); replay 0/10000 hits, 10000 upstream calls, p50/p99 8.06/11.74 ms
+     snapshot: 10000 entries, 17.0 MB, saved in 141.3 ms
+  [100000 entries, warm] ready 1212 ms (restore 1207.9 ms, loaded 100000); replay 100000/100000 hits, 0 upstream calls, p50/p99 3.54/3.93 ms
+  [100000 entries, cold] ready 3 ms (restore 0.0 ms, loaded 0); replay 0/100000 hits, 100000 upstream calls, p50/p99 7.94/11.16 ms
+     snapshot: 100000 entries, 170.2 MB, saved in 1589.6 ms

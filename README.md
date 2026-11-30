@@ -98,6 +98,18 @@ more GPUs), evaluates it, and vLLM serves the result behind the gateway.
 
 All numbers are measured, not estimated. Raw records live in [`benchmarks/reports/`](benchmarks/reports/).
 
+### At a glance
+
+| Metric | Result |
+|---|---|
+| Throughput under heavy load | **~41k req/s at 1,000 concurrent connections**, p95 44 ms / p99 61–64 ms, 0 errors (cache hits) |
+| Model calls avoided on support traffic | **36.8%**, 0 wrong answers (exact 32.8% + semantic 4.0 points) |
+| Duplicate calls in a traffic spike | **100 identical concurrent requests → 1 model call** (−99%); client p95 7.22 s → 0.62 s |
+| Primary LLM failure under load | **0 client errors** (crash / 503 / hang); rerouted to the fallback in 23 ms / 32–38 ms / 323 ms |
+| Warm restart | **10,000 entries restored in 122 ms** (100,000 in 1.2 s); **0 model calls** after restart vs 10,000 cold |
+
+Single gateway node on a 4-vCPU GitHub Codespace with mock LLMs; details and caveats in the sections below.
+
 ### Gateway
 
 GitHub Codespace, 4 vCPU (AMD EPYC), 2 gateway workers, mock upstream answering in 20–40 ms
@@ -134,6 +146,45 @@ dataset (27 intents, labelled answers), threshold tuned on a separate 3,000-requ
 | + semantic, lexical @ 0.70 (most aggressive error-free setting on the tune stream) | 39.0% | 2 (`get_invoice` ↔ `check_invoice`) |
 
 Most of the saving is exact caching; semantic matching adds 1.4–4.0 points at error-free settings.
+
+**High concurrency, failover and restore at scale** — GitHub Codespace, 4 vCPU (AMD EPYC 7763), 2 gateway workers,
+single node, mock LLMs; 3 runs, ranges below cover all three
+([`benchmarks/bench_gaps.py`](benchmarks/bench_gaps.py),
+[`gaps_codespace_4vcpu/`](benchmarks/reports/gaps_codespace_4vcpu/)).
+
+*Cache-hit throughput* (`hey`, 10 s per level, load generator on the same 4 vCPUs):
+
+| Concurrent connections | req/s | p50 | p95 | p99 | Errors |
+|---|---|---|---|---|---|
+| 32 | 43.4k–43.6k | 0.6 ms | 1.7 ms | 2.4–2.5 ms | 0 |
+| 500 | 42.3k–43.6k | 10.1–10.3 ms | 22.8–24.3 ms | 32.2–34.8 ms | 0 |
+| 1,000 | 40.9k–42.1k | 21.2–22.1 ms | 43.3–44.1 ms | 60.5–63.7 ms | 0 |
+
+Throughput holds flat past 32 connections (the CPUs are saturated); added connections turn into queueing delay.
+
+*Primary LLM failure under load* — ~31,000 all-miss requests per scenario (32 connections, every request reaches an
+LLM), primary fails at t=5 s and returns at t=15 s; default breaker settings (5 failures, 1 s first open period
+doubling to a 30 s cap, 300 ms time-to-first-byte limit on the primary):
+
+| Failure | Client errors | Breaker open after | Requests retried on the fallback one by one | Their latency p50 / p99 | Outage p99 (baseline) |
+|---|---|---|---|---|---|
+| Primary process killed (connection refused) | **0** | 23 ms | 3 | 32–36 / 33–40 ms | 40.7–40.8 ms (41–50 ms) |
+| Primary answers 503 | **0** | 32–38 ms | 36–46 | 29–32 / 40–41 ms | 40.7–40.8 ms (40.8–40.9 ms) |
+| Primary hangs (accepts, never answers) | **0** | 323–324 ms | 35 | 331 / 340–342 ms | 40.8–40.9 ms (40.7–40.8 ms) |
+
+Once the breaker is open, requests go straight to the fallback at baseline latency. Only a hang costs anything
+visible: the requests already waiting on the primary pay the 300 ms timeout before being retried. Traffic returns to
+the primary 4.9–6.2 s after it recovers, because the breaker's probe interval has doubled during the 10 s outage.
+
+*Warm restart at scale* — fill the cache, snapshot, SIGKILL the gateway, restart on the same volume, replay every
+prompt (answers ~200 words, ~1.7 KB per entry):
+
+| Cached entries | Snapshot size | Restart to serving | Replay hits | LLM calls on replay | Cold restart: LLM calls |
+|---|---|---|---|---|---|
+| 10,000 | 17.0 MB | **122 ms** (restore 118–119 ms) | 10,000 / 10,000 | **0** | 10,000 |
+| 100,000 | 170.2 MB | **1.19–1.21 s** | 100,000 / 100,000 | **0** | 100,000 |
+
+The restore runs before the listening port opens, so no request reaches a half-loaded cache.
 
 
 ### Reliability on a real Kubernetes cluster (kind)
