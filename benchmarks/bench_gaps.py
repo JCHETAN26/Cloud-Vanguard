@@ -226,11 +226,12 @@ def section_failover(args, root):
         log = open(os.path.join(root, f"failover-{kind}.log"), "a")
         primary_port, fallback_port = base + 90, base + 91
         prim = {"p": mock(primary_port, "primary", 20, 40, log=log)}
-        fallback = mock(fallback_port, "fallback", 20, 40, log=log)
-        px = start_proxy(args.binary, proxy_env(base, base + 1, primary_port, fallback_port, WORKERS=args.workers,
-                                                CACHE_MAX_MB=1024), log)
+        fallback, px = None, None
         events = []
         try:
+            fallback = mock(fallback_port, "fallback", 20, 40, log=log)
+            px = start_proxy(args.binary, proxy_env(base, base + 1, primary_port, fallback_port, WORKERS=args.workers,
+                                                    CACHE_MAX_MB=1024), log)
             async def scenario():
                 t0 = time.perf_counter()
 
@@ -397,7 +398,8 @@ def main():
            "kernel": platform.release(), "cpus": os.cpu_count(), "python": platform.python_version(),
            "nofile": nofile}
     try:
-        env["cpu_model"] = next(l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name"))
+        env["cpu_model"] = next(ln.split(":", 1)[1].strip() for ln in open("/proc/cpuinfo")
+                                 if ln.startswith("model name"))
     except (OSError, StopIteration):
         pass
     report = {"env": env, "params": vars(args)}
