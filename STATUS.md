@@ -1,6 +1,6 @@
 # CloudVanguard — Project Status
 
-_Last updated: 2026-11-21 06:40 UTC · branch `m5-gpu-validation` · maintained alongside the work; numbers here are
+_Last updated: 2026-11-30 05:10 UTC · branch `bench-scale-failover-restore` · maintained alongside the work; numbers here are
 copied from real run outputs only (nothing estimated is reported as a result)._
 
 ## 1. Summary
@@ -10,6 +10,7 @@ copied from real run outputs only (nothing estimated is reported as a result)._
 | **Overall** | Phases 1–4 and Milestones 1–5 merged to `main`. M5 GPU validation complete on 2× A100-80GB; record committed in `benchmarks/reports/m5_gpu_2xa100/`; GPU pods terminated (0 running). |
 | **Current step** | ✅ GPU run complete (pod 1 2026-11-20, pod 2 2026-11-21). Results: `benchmarks/results/gpu/run1-partial/` and `benchmarks/results/gpu/run2/` (`summary.md`, `summary.json`, Prometheus TSDB). No pods running. |
 | **Blockers** | None. |
+| **Latest** | Gateway gap benchmarks (2026-11-30, Codespace, 3 runs): 1,000-connection load, failover timing, 10k/100k warm restore — see §4.3. Codespace stopped. |
 | **Next** | Interview prep. (Resume bullets are owned by the user — not edited here.) |
 
 ## 2. Plan and progress
@@ -56,6 +57,18 @@ copied from real run outputs only (nothing estimated is reported as a result)._
 | Real cluster (kind) | Warm restart 50/50 cache hits via re-attached CSI volume, 0 upstream calls after restart, `TracingReady=True`, 100 spans at Collector |
 
 Details: [`README.md`](README.md#verified-vs-not-verified), `benchmarks/reports/`.
+
+### 4.3 Gateway gap benchmarks (Codespace, 4 vCPU, 2026-11-30, 3 runs)
+
+Record: `benchmarks/reports/gaps_codespace_4vcpu/` (script `benchmarks/bench_gaps.py`). Single node, 2 workers, mock LLMs.
+
+| Area | Result |
+|---|---|
+| Cache-hit load, 1,000 connections | 40.9k–42.1k req/s, p95 43.3–44.1 ms, p99 60.5–63.7 ms, 0 errors (500 conns: 42.3k–43.6k req/s, p99 32–35 ms) |
+| Primary LLM killed / 503 / hung under load | 0 client errors of ~31k requests each; breaker open after 23 ms / 32–38 ms / 323 ms; only a hang adds visible latency (35 requests at ~331 ms) |
+| Return to primary after recovery | 4.9–6.2 s (breaker backoff doubled during the 10 s outage) |
+| Warm restart, 10,000 entries (17 MB) | serving again 122 ms after spawn; replay 10,000/10,000 hits, 0 LLM calls (cold: 10,000) |
+| Warm restart, 100,000 entries (170 MB) | 1.19–1.21 s; 100,000/100,000 hits, 0 LLM calls (cold: 100,000) |
 
 ### 4.2 GPU run (M5) — RunPod, 2× NVIDIA A100-SXM4-80GB, torch 2.15.0+cu132
 
